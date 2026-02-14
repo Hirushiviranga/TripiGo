@@ -1,0 +1,129 @@
+.navbar{
+   width:100%;
+   font-family: instrument-sans, sans-serif;
+   position:relative;
+
+}
+.nav-top{
+    background-color: #1F493D;
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    padding:15px 40px;
+    
+}
+.nav-logo{
+    font-size:64px;
+    font-weight: bold;
+    color:white;
+}
+.auth-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.signin-btn, .signup-btn {
+    /* Padding: Top/Bottom 10px, Left/Right 24px for that long pill shape */
+    padding: 10px 24px; 
+    border: none;
+    border-radius: 50px;      /* Keeps the ends perfectly round */
+    
+    /* Font size fix: Change from 36px to 15px */
+    font-size: 15px;          
+    font-weight: 700;         /* Bold like the image */
+    cursor: pointer;
+    
+    /* Colors from your screenshot */
+    background-color: #F3EFE8;
+    color: #1F493D;
+    
+    text-transform: capitalize;
+    transition: all 0.3s ease;
+}
+
+/* Add a subtle hover effect to make it feel professional */
+.signin-btn:hover, .signup-btn:hover {
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+
+
+
+.nav-bottom {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    display: flex;
+    padding: 12px 50px;
+    justify-content: flex-start; /* Aligns links to the left */
+    align-items: center;
+}
+.nav-links{
+    display:flex;
+    gap:30px;
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+.nav-links li a{
+    font-size:24px;
+    font-weight:700;
+    cursor:pointer;
+    color:#1F493D;
+    text-decoration: none;
+   padding: 8px 16px;
+    transition:0.3s;
+}
+.nav-links li:hover a {
+    border: 2.5px solid #1F493D;
+    border-radius: 50px;
+}
+/*.nav-links li.active a {
+    border: 2px solid #1a3c34;
+    padding: 8px 20px;
+    border-radius: 50px;
+}*/
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.bar {
+    width: 25px;
+    height: 3px;
+    background-color: #1F493D;
+}
+
+/* Responsive Logic */
+@media (max-width: 768px) {
+    .hamburger { display: flex; /* Show the bars on mobile */
+        flex-direction: column;
+        cursor: pointer;
+        gap: 5px;
+        z-index: 101; /* Stay above the menu */
+    }
+    
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: white;
+        padding: 20px;
+    }
+
+    .nav-links.open { display: flex; }
+    .hamburger.open .bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+    .hamburger.open .bar:nth-child(2) {
+        opacity: 0;
+    }
+    .hamburger.open .bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+}

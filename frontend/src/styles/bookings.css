@@ -1,0 +1,85 @@
+.bookings-page {
+    padding: 60px 10%;
+    background-color: #fff;
+    min-height: 80vh;
+}
+
+.bookings-title {
+    color: #1a3c34;
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 40px;
+}
+
+.table-container {
+    overflow-x: auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border-radius: 10px;
+}
+
+.bookings-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+/* Header styling based on your image */
+.bookings-table th {
+    background-color: #d9d9d9; /* Light grey header */
+    color: #1a3c34;
+    padding: 20px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.bookings-table td {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.font-bold {
+    font-weight: 800;
+}
+
+.details-btn {
+    background: none;
+    border: none;
+    color: #1a3c34;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+/* Cancel Button Styling */
+.cancel-btn {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    transition: background 0.3s;
+    margin: 0 auto;
+}
+
+.cancel-btn:hover {
+    background-color: #cc0000;
+}
+
+.no-bookings {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-style: italic;
+}

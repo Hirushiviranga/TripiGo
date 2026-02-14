@@ -1,0 +1,108 @@
+.destinations-page {
+  padding: 40px 8%;
+  background-color: #fff;
+}
+
+/* Filter Bar Styling */
+.filter-bar {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 50px;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  background-color: #F3EFE8; /* Off-white background */
+  border-radius: 25px;
+  border: 1.5px solid #1a3c34;
+  overflow: hidden;
+  width: 280px;
+}
+
+.filter-label {
+  background-color: #1a3c34;
+  color: white;
+  padding: 10px 25px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  flex: 1;
+}
+
+.filter-dropdown {
+  padding: 0 15px;
+  color: #1a3c34;
+  cursor: pointer;
+}
+
+/* Attractions Grid */
+.attractions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  margin-bottom: 60px;
+}
+
+.attraction-card {
+  text-align: center;
+}
+
+.image-container {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Makes images square */
+  border: 1px solid #ddd;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+
+.image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.attraction-card h3 {
+  color: #000;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+/* Map Section */
+.map-section {
+  margin-top: 60px;
+  padding: 40px;
+  background-color: #f9f9f9;
+  border-radius: 20px;
+}
+
+.map-controls {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.map-controls input {
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: 1.5px solid #1a3c34;
+  width: 250px;
+  font-weight: 600;
+}
+
+.map-controls button {
+  padding: 10px 25px;
+  border-radius: 25px;
+  background-color: #1a3c34;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+
+.map-controls button:hover {
+  transform: scale(1.05);
+}
