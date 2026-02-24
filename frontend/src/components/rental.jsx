@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom'; // Added for redirection
 import '../styles/rental.css';
 
 const CarRental = () => {
+  const navigate = useNavigate(); // Initialize navigation
   const [formData, setFormData] = useState({
     fullName: '',
-    email: '',
+    email: localStorage.getItem('userEmail') || '', // Pre-fill with logged-in user email
     contact: '',
     idNumber: '',
     vehicleType: 'car',
@@ -12,9 +15,44 @@ const CarRental = () => {
     days: 1
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert(`Thank you ${formData.fullName}! Your request for a ${formData.vehicleType} has been received.`);
+    
+    // 1. AUTHENTICATION CHECK
+    const token = localStorage.getItem('token');
+    if (!token) {
+        alert("Authentication required! Please sign in to book a vehicle.");
+        navigate('/signin'); // Redirect to sign-in page
+        return;
+    }
+
+    // 2. DATA MAPPING
+    // We use the email from localStorage to ensure data integrity in the chart
+    const bookingData = {
+        fullName: formData.fullName,
+        email: localStorage.getItem('userEmail'), 
+        contact: formData.contact,
+        idNumber: formData.idNumber,
+        bookingType: "Vehicle Rental",
+        itemReserved: formData.vehicleType,
+        startDate: formData.rentalDate,
+        days: formData.days,
+        status: "Confirmed" // Default status as requested
+    };
+
+    try {
+        const response = await axios.post('http://localhost:5000/api/bookings/add', bookingData, {
+            headers: { Authorization: `Bearer ${token}` } // Optional: send token if your backend requires it
+        });
+        
+        if(response.status === 201) {
+            alert(`Booking Successful! Your ${formData.vehicleType} rental has been added to your chart.`);
+            navigate('/bookings'); // Redirect to the bookings chart
+        }
+    } catch (err) {
+        alert("Failed to save booking. Please check if your server is running.");
+        console.error(err);
+    }
   };
 
   return (
@@ -32,38 +70,31 @@ const CarRental = () => {
       <div className="rental-container">
         <form className="rental-form" onSubmit={handleSubmit}>
           <div className="form-grid">
-            {/* Full Name */}
             <div className="input-group">
               <label>Full Name</label>
               <input type="text" placeholder="Enter your full name" required 
                 onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
             </div>
-
-            {/* Email */}
+            
+            {/* Email field is now read-only or hidden if logged in to prevent mismatch */}
             <div className="input-group">
               <label>Email Address</label>
-              <input type="email" placeholder="example@mail.com" required 
-                onChange={(e) => setFormData({...formData, email: e.target.value})} />
+              <input type="email" value={formData.email} disabled className="disabled-input" />
             </div>
 
-            {/* Contact */}
             <div className="input-group">
               <label>Contact Number</label>
               <input type="tel" placeholder="+94 7X XXX XXXX" required 
                 onChange={(e) => setFormData({...formData, contact: e.target.value})} />
             </div>
-
-            {/* ID Number */}
             <div className="input-group">
               <label>NIC / Passport Number</label>
               <input type="text" placeholder="ID Number" required 
                 onChange={(e) => setFormData({...formData, idNumber: e.target.value})} />
             </div>
-
-            {/* Vehicle Type */}
             <div className="input-group">
               <label>Vehicle Type</label>
-              <select onChange={(e) => setFormData({...formData, vehicleType: e.target.value})}>
+              <select value={formData.vehicleType} onChange={(e) => setFormData({...formData, vehicleType: e.target.value})}>
                 <option value="car">Car</option>
                 <option value="van">Van</option>
                 <option value="bus">Bus</option>
@@ -72,22 +103,17 @@ const CarRental = () => {
                 <option value="threewheeler">Three-Wheeler</option>
               </select>
             </div>
-
-            {/* Date */}
             <div className="input-group">
               <label>Pick-up Date</label>
               <input type="date" required 
                 onChange={(e) => setFormData({...formData, rentalDate: e.target.value})} />
             </div>
-
-            {/* Days */}
             <div className="input-group">
               <label>Duration (Days)</label>
               <input type="number" min="1" placeholder="1" required 
                 onChange={(e) => setFormData({...formData, days: e.target.value})} />
             </div>
           </div>
-
           <button type="submit" className="rental-btn">Book My TripiGO Ride</button>
         </form>
       </div>

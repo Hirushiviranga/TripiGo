@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
+// CRITICAL: You must import the routing machine JS for L.Routing to exist
+import 'leaflet-routing-machine'; 
 import { ChevronDown } from 'lucide-react';
 
 // Styles
@@ -18,24 +20,35 @@ const RoutingMachine = ({ start, end }) => {
   const map = useMap();
   useEffect(() => {
     if (!map || !start || !end) return;
+
+    // Check if the plugin is loaded to prevent crashes
+    if (!L.Routing || !L.Routing.control) {
+        console.error("Leaflet Routing Machine not found. Make sure it is installed.");
+        return;
+    }
+
     const routingControl = L.Routing.control({
       waypoints: [L.latLng(start[0], start[1]), L.latLng(end[0], end[1])],
       lineOptions: { styles: [{ color: "#1a3c34", weight: 6 }] },
       addWaypoints: false,
       draggableWaypoints: false,
     }).addTo(map);
+
     return () => map.removeControl(routingControl);
   }, [map, start, end]);
   return null;
 };
 
 const Destinations = () => {
-  // --- EXISTING FUNCTIONALITY PRESERVED ---
   const [filters, setFilters] = useState({
     Province: 'All',
     District: 'All',
     Type: 'All'
   });
+
+  const [startQuery, setStartQuery] = useState('');
+  const [endQuery, setEndQuery] = useState('');
+  const [coords, setCoords] = useState({ start: null, end: null });
 
   const attractions = [
     { name: "Sigiriya", img: sigiriyaImg, province: "Central", district: "Matale", type: "Historical Value" },
@@ -55,25 +68,41 @@ const Destinations = () => {
            (filters.Type === 'All' || item.type === filters.Type);
   });
 
-  // --- MAP ROUTING STATE ---
-  const [startQuery, setStartQuery] = useState('');
-  const [endQuery, setEndQuery] = useState('');
-  const [coords, setCoords] = useState({ start: null, end: null });
-
+  // --- UNIFIED SEARCH LOGIC ---
   const handleSearch = async () => {
     const getCoords = async (query) => {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}, Sri Lanka`);
-      const data = await res.json();
-      return data.length > 0 ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}, Sri Lanka`,
+          {
+            headers: {
+              'Accept': 'application/json',
+              'User-Agent': 'TripiGo_App_Hirushi' 
+            }
+          }
+        );
+        const data = await res.json();
+        return data.length > 0 ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null;
+      } catch (error) {
+        console.error("Geocoding error:", error);
+        return null;
+      }
     };
+
     const s = await getCoords(startQuery);
+    // Wait to avoid rate limiting
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
     const e = await getCoords(endQuery);
-    if (s && e) setCoords({ start: s, end: e });
+
+    if (s && e) {
+      setCoords({ start: s, end: e });
+    } else {
+      alert("Could not find coordinates. Please try more specific location names.");
+    }
   };
 
   return (
     <div className="destinations-page">
-      {/* Existing Filter Bar */}
       <div className="filter-bar">
         {Object.keys(menuOptions).map((label) => (
           <div className="filter-item" key={label}>
@@ -91,7 +120,6 @@ const Destinations = () => {
         ))}
       </div>
 
-      {/* Existing Grid */}
       <div className="attractions-grid">
         {filteredAttractions.map((item) => (
           <div className="attraction-card" key={item.name}>
@@ -103,7 +131,6 @@ const Destinations = () => {
         ))}
       </div>
 
-      {/* NEW INTERACTIVE MAP SECTION */}
       <div className="map-section">
         <div className="map-controls">
           <input placeholder="Enter Present Place" onChange={(e) => setStartQuery(e.target.value)} />

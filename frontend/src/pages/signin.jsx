@@ -19,14 +19,14 @@ const SignIn = () => {
       
       if (response.ok && data.token) {
           localStorage.setItem('token', data.token);
+          const userId = data.user.id;
           alert("Login Successful!");
-          navigate('/'); // Redirect to home
+          navigate(`/home/${userId}`);
       } else {
-          // If the server sends a 400 error, this message will show you why
           alert(data.msg || "Invalid Credentials");
       }
     } catch (err) {
-      alert("Server is not running. Please start your Node.js backend.");
+      alert("Backend server is not running.");
     }
   };
 

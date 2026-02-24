@@ -22,7 +22,7 @@
     gap: 12px;
 }
 
-.signin-btn, .signup-btn {
+.signin-btn, .signup-btn, .logout-btn {
     /* Padding: Top/Bottom 10px, Left/Right 24px for that long pill shape */
     padding: 10px 24px; 
     border: none;
@@ -42,7 +42,7 @@
 }
 
 /* Add a subtle hover effect to make it feel professional */
-.signin-btn:hover, .signup-btn:hover {
+.signin-btn:hover, .signup-btn:hover, .logout-btn:hover {
     background-color: #ffffff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }

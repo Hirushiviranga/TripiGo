@@ -7,7 +7,9 @@ const app = express();
 
 // Middleware
 app.use(express.json());
-app.use(cors({origin: 'http://localhost:5173'}));
+app.use(cors());
+
+const bookingRoutes = require('./routes/booking');
 
 // Database Connection
 mongoose.connect(process.env.MONGO_URI)
@@ -16,6 +18,8 @@ mongoose.connect(process.env.MONGO_URI)
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+// Add this below your auth route
+app.use('/api/bookings', bookingRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

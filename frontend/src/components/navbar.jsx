@@ -1,19 +1,37 @@
 import React from 'react'
-import {useState} from 'react'
-import { Link } from 'react-router-dom';
+import {useState} from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+//import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import '../styles/navbar.css'
 
 const Navbar = () => {
     const [isOpen,setIsOpen] = useState(false);
+    const navigate = useNavigate();
+
+    const token = localStorage.getItem('token');
+    const userId = localStorage.getItem('userId');
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userEmail');
+        alert("Logged out successfully!");
+        navigate('/signin'); // Redirect to sign in page after logout
+    };
     
   return (
     <nav className='navbar'>
         <div className="nav-top">
     <div className="nav-logo">TripiGo.</div>
     <div className="auth-buttons">
-    <Link to="/signin"><button className='signin-btn'>Sign In</button></Link>
-  <Link to="/signup"><button className='signup-btn'>Sign Up</button></Link>
+      {token ? (
+    <button className='logout-btn' onClick={handleLogout}>Logout</button>
+                    ) : (
+                        <>
+                            <Link to="/signin"><button className='signin-btn'>Sign In</button></Link>
+                            <Link to="/signup"><button className='signup-btn'>Sign Up</button></Link>
+                        </>
+                    )}
     </div>
     </div>
     <div className="nav-bottom">

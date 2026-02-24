@@ -18,6 +18,7 @@ const App = () => {
         <Route path="/attractions" element={<Destinations />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/home/:userId" element={<Home />} /> {/* Dynamic route for user-specific home */}
         <Route path="/rental" element={<Rental />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/destination" element={<Destination />} />
