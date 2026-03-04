@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom'; // Added for redirection
+import { useNavigate } from 'react-router-dom';
 import '../styles/rental.css';
 
 const CarRental = () => {
-  const navigate = useNavigate(); // Initialize navigation
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: '',
-    email: localStorage.getItem('userEmail') || '', // Pre-fill with logged-in user email
+    email: localStorage.getItem('userEmail') || '', 
     contact: '',
     idNumber: '',
     vehicleType: 'car',
@@ -18,39 +18,42 @@ const CarRental = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // 1. AUTHENTICATION CHECK
+    // 1. SESSION DATA
     const token = localStorage.getItem('token');
-    if (!token) {
-        alert("Authentication required! Please sign in to book a vehicle.");
-        navigate('/signin'); // Redirect to sign-in page
+    const userId = localStorage.getItem('userId');
+    const userEmail = localStorage.getItem('userEmail');
+
+    // 2. AUTHENTICATION CHECK
+    if (!token || !userEmail || !userId) {
+        alert("Authentication required! Please sign in again.");
+        navigate('/signin');
         return;
     }
 
-    // 2. DATA MAPPING
-    // We use the email from localStorage to ensure data integrity in the chart
+    // 3. DATA MAPPING
     const bookingData = {
         fullName: formData.fullName,
-        email: localStorage.getItem('userEmail'), 
+        email: userEmail, 
         contact: formData.contact,
         idNumber: formData.idNumber,
         bookingType: "Vehicle Rental",
         itemReserved: formData.vehicleType,
         startDate: formData.rentalDate,
         days: formData.days,
-        status: "Confirmed" // Default status as requested
+        status: "Confirmed"
     };
 
     try {
-        const response = await axios.post('http://localhost:5000/api/bookings/add', bookingData, {
-            headers: { Authorization: `Bearer ${token}` } // Optional: send token if your backend requires it
-        });
+        // Use standard singular endpoint
+        const response = await axios.post('http://localhost:5000/api/booking/add', bookingData);
         
-        if(response.status === 201) {
-            alert(`Booking Successful! Your ${formData.vehicleType} rental has been added to your chart.`);
-            navigate('/bookings'); // Redirect to the bookings chart
+        if (response.status === 201) {
+            alert(`Booking Successful! Your ${formData.vehicleType} rental is confirmed.`);
+            // Redirect to the dynamic user booking page
+            navigate(`/booking/${userId}`); 
         }
     } catch (err) {
-        alert("Failed to save booking. Please check if your server is running.");
+        alert("Failed to save booking. Please check your server connection.");
         console.error(err);
     }
   };
@@ -76,7 +79,6 @@ const CarRental = () => {
                 onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
             </div>
             
-            {/* Email field is now read-only or hidden if logged in to prevent mismatch */}
             <div className="input-group">
               <label>Email Address</label>
               <input type="email" value={formData.email} disabled className="disabled-input" />
@@ -87,11 +89,13 @@ const CarRental = () => {
               <input type="tel" placeholder="+94 7X XXX XXXX" required 
                 onChange={(e) => setFormData({...formData, contact: e.target.value})} />
             </div>
+
             <div className="input-group">
               <label>NIC / Passport Number</label>
               <input type="text" placeholder="ID Number" required 
                 onChange={(e) => setFormData({...formData, idNumber: e.target.value})} />
             </div>
+
             <div className="input-group">
               <label>Vehicle Type</label>
               <select value={formData.vehicleType} onChange={(e) => setFormData({...formData, vehicleType: e.target.value})}>
@@ -103,11 +107,13 @@ const CarRental = () => {
                 <option value="threewheeler">Three-Wheeler</option>
               </select>
             </div>
+
             <div className="input-group">
               <label>Pick-up Date</label>
               <input type="date" required 
                 onChange={(e) => setFormData({...formData, rentalDate: e.target.value})} />
             </div>
+
             <div className="input-group">
               <label>Duration (Days)</label>
               <input type="number" min="1" placeholder="1" required 

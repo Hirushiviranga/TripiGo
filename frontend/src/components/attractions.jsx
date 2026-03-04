@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
-// CRITICAL: You must import the routing machine JS for L.Routing to exist
 import 'leaflet-routing-machine'; 
 import { ChevronDown } from 'lucide-react';
 
@@ -10,22 +10,12 @@ import '../styles/attractions.css';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
 
-// Image Imports
-import sigiriyaImg from '../images/sigiriya.jpg';
-import nilaveliImg from '../images/nilaweli.png';
-import kumanaImg from '../images/kumana.jpg';
-
 // Routing Logic Sub-component
 const RoutingMachine = ({ start, end }) => {
   const map = useMap();
   useEffect(() => {
     if (!map || !start || !end) return;
-
-    // Check if the plugin is loaded to prevent crashes
-    if (!L.Routing || !L.Routing.control) {
-        console.error("Leaflet Routing Machine not found. Make sure it is installed.");
-        return;
-    }
+    if (!L.Routing || !L.Routing.control) return;
 
     const routingControl = L.Routing.control({
       waypoints: [L.latLng(start[0], start[1]), L.latLng(end[0], end[1])],
@@ -39,7 +29,11 @@ const RoutingMachine = ({ start, end }) => {
   return null;
 };
 
-const Destinations = () => {
+const Attractions = () => {
+  // --- DYNAMIC DATA STATE ---
+  const [attractions, setAttractions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
   const [filters, setFilters] = useState({
     Province: 'All',
     District: 'All',
@@ -50,59 +44,64 @@ const Destinations = () => {
   const [endQuery, setEndQuery] = useState('');
   const [coords, setCoords] = useState({ start: null, end: null });
 
-  const attractions = [
-    { name: "Sigiriya", img: sigiriyaImg, province: "Central", district: "Matale", type: "Historical Value" },
-    { name: "Nilaveli Beach", img: nilaveliImg, province: "Eastern", district: "Ampara", type: "Natural Beauty" },
-    { name: "Yala National Park", img: kumanaImg, province: "Southern", district: "Hambantota", type: "Natural Beauty" }
-  ];
-
+  // --- FULL SRI LANKAN DATA ARRAYS ---
   const menuOptions = {
-    Province: ['Southern', 'Central', 'Eastern'],
-    District: ['Hambantota', 'Matale', 'Ampara'],
-    Type: ['Natural Beauty', 'Historical Value']
+    Province: ["Central", "Eastern", "North Central", "Northern", "North Western", "Sabaragamuwa", "Southern", "Uva", "Western"],
+    District: ["Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo", "Galle", "Gampaha", "Hambantota", "Jaffna", "Kalutara", "Kandy", "Kegalle", "Kilinochchi", "Kurunegala", "Mannar", "Matale", "Matara", "Moneragala", "Mullaitivu", "Nuwara Eliya", "Polonnaruwa", "Puttalam", "Ratnapura", "Trincomalee", "Vavuniya"],
+    Type: ["Historical Place", "Religious Place","Natural Beauty"]
   };
 
+  // --- FETCH LIVE DATA FROM ADMIN DASHBOARD ---
+  useEffect(() => {
+    const getAttractions = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/booking/get-attractions');
+        setAttractions(res.data);
+      } catch (err) {
+        console.error("Error fetching attractions:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    getAttractions();
+  }, []);
+
+  // --- FILTER LOGIC ---
   const filteredAttractions = attractions.filter(item => {
     return (filters.Province === 'All' || item.province === filters.Province) &&
            (filters.District === 'All' || item.district === filters.District) &&
            (filters.Type === 'All' || item.type === filters.Type);
   });
 
-  // --- UNIFIED SEARCH LOGIC ---
+  // --- MAP SEARCH LOGIC ---
   const handleSearch = async () => {
     const getCoords = async (query) => {
       try {
         const res = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}, Sri Lanka`,
-          {
-            headers: {
-              'Accept': 'application/json',
-              'User-Agent': 'TripiGo_App_Hirushi' 
-            }
-          }
+          { headers: { 'Accept': 'application/json', 'User-Agent': 'TripiGo_App' } }
         );
         const data = await res.json();
         return data.length > 0 ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null;
-      } catch (error) {
-        console.error("Geocoding error:", error);
-        return null;
-      }
+      } catch (error) { return null; }
     };
 
     const s = await getCoords(startQuery);
-    // Wait to avoid rate limiting
     await new Promise(resolve => setTimeout(resolve, 1000)); 
     const e = await getCoords(endQuery);
 
     if (s && e) {
       setCoords({ start: s, end: e });
     } else {
-      alert("Could not find coordinates. Please try more specific location names.");
+      alert("Location not found. Please try again.");
     }
   };
 
+  if (loading) return <div className="loading">Fetching Attractions...</div>;
+
   return (
     <div className="destinations-page">
+      {/* FILTER BAR WITH ALL 9 PROVINCES AND 25 DISTRICTS */}
       <div className="filter-bar">
         {Object.keys(menuOptions).map((label) => (
           <div className="filter-item" key={label}>
@@ -110,6 +109,7 @@ const Destinations = () => {
             <select 
               className="filter-select"
               onChange={(e) => setFilters({...filters, [label]: e.target.value})}
+              value={filters[label]}
             >
               <option value="All">All {label}s</option>
               {menuOptions[label].map(opt => (
@@ -120,17 +120,28 @@ const Destinations = () => {
         ))}
       </div>
 
+      {/* DYNAMIC ATTRACTIONS GRID */}
       <div className="attractions-grid">
-        {filteredAttractions.map((item) => (
-          <div className="attraction-card" key={item.name}>
-            <div className="image-container">
-              <img src={item.img} alt={item.name} />
+        {filteredAttractions.length > 0 ? (
+          filteredAttractions.map((item) => (
+            <div className="attraction-card" key={item._id}>
+              <div className="image-container">
+                {/* Images fetched from backend port 5000 */}
+                <img src={`http://localhost:5000${item.imgUrl}`} alt={item.name} />
+              </div>
+              <div className="card-info">
+                <h3>{item.name}</h3>
+                <p className="loc-text">{item.district}, {item.province}</p>
+                <p className="desc-text">{item.description}</p>
+              </div>
             </div>
-            <h3>{item.name}</h3>
-          </div>
-        ))}
+          ))
+        ) : (
+          <div className="no-data-msg">No attractions found for this selection.</div>
+        )}
       </div>
 
+      {/* MAP SECTION */}
       <div className="map-section">
         <div className="map-controls">
           <input placeholder="Enter Present Place" onChange={(e) => setStartQuery(e.target.value)} />
@@ -151,4 +162,4 @@ const Destinations = () => {
   );
 };
 
-export default Destinations;
+export default Attractions;

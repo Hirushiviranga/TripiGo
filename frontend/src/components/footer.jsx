@@ -3,41 +3,57 @@ import { HashLink } from 'react-router-hash-link';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
-  return (
-    <footer className="footer">
-      <div className="footer-main">
-        {/* Brand Column */}
-        <div className="footer-brand">
-          <h1 className="footer-logo">TripiGO.</h1>
-        </div>
+    const token = localStorage.getItem('token');
+    const userId = localStorage.getItem('userId');
+    const userRole = localStorage.getItem('userRole'); // Added to check role
 
-        {/* Column 1 */}
-        <div className="footer-links">
-          <ul>
-            <li><HashLink smooth to="/#about">About</HashLink></li>
-            <li><HashLink smooth to="/#contact">Contact</HashLink></li>
-            <li><Link to="/signin">Sign in</Link></li>
-            <li><Link to="/signup">Login</Link></li>
-          </ul>
-        </div>
+    return (
+        <footer className="footer">
+            <div className="footer-main">
+                <div className="footer-brand">
+                    <h1 className="footer-logo">TripiGO.</h1>
+                </div>
 
-        {/* Column 2 */}
-        <div className="footer-links">
-          <ul>
-            <li><Link to="/attractions">Attractions</Link></li>
-            <li><Link to="/destination">Destinations</Link></li>
-            <li><Link to="/rental">Car rental</Link></li>
-            <li><Link to="/booking">Booking</Link></li>
-          </ul>
-        </div>
-      </div>
+                {/* Only show these columns if the user is NOT an admin */}
+                {userRole !== 'admin' && (
+                    <>
+                        <div className="footer-links">
+                            <ul>
+                                <li>
+                                    <HashLink smooth to={token ? `/home/${userId}#about` : "/#about"}>
+                                        About
+                                    </HashLink>
+                                </li>
+                                <li>
+                                    <HashLink smooth to={token ? `/home/${userId}#contact` : "/#contact"}>
+                                        Contact
+                                    </HashLink>
+                                </li>
+                                {!token && (
+                                    <>
+                                        <li><Link to="/signin">Sign in</Link></li>
+                                        <li><Link to="/signup">Sign up</Link></li>
+                                    </>
+                                )}
+                            </ul>
+                        </div>
 
-      {/* Bottom Copyright Bar */}
-      <div className="footer-copyright">
-        <p>2025 &copy; TripiGO</p>
-      </div>
-    </footer>
-  );
+                        <div className="footer-links">
+                            <ul>
+                                <li><Link to={token ? `/attractions/${userId}` : "/signin"}>Attractions</Link></li>
+                                <li><Link to={token ? `/destination/${userId}` : "/signin"}>Destinations</Link></li>
+                                <li><Link to={token ? `/rental/${userId}` : "/signin"}>Car rental</Link></li>
+                                <li><Link to={token ? `/booking/${userId}` : "/signin"}>Booking</Link></li>
+                            </ul>
+                        </div>
+                    </>
+                )}
+            </div>
+            <div className="footer-copyright">
+                <p>2026 &copy; TripiGO</p>
+            </div>
+        </footer>
+    );
 };
 
 export default Footer;

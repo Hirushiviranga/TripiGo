@@ -19,7 +19,10 @@ mongoose.connect(process.env.MONGO_URI)
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 // Add this below your auth route
-app.use('/api/bookings', bookingRoutes);
+app.use('/api/booking', bookingRoutes);
+// server.js
+// server.js
+app.use('/uploads', express.static('public/uploads'));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
